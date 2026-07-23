@@ -12,11 +12,30 @@ export function parseId(id: string): { locale: Locale; slug: string } {
 const isPublished = (p: Post) =>
   import.meta.env.DEV ? true : !p.data.draft;
 
-/** All posts for a locale, newest first. Drafts hidden in production. */
+/**
+ * All posts for a locale. Drafts hidden in production; in dev they surface
+ * pinned to the top (what you're working on is what you want to click),
+ * then the rest newest first.
+ */
 export async function getPostsByLocale(locale: Locale): Promise<Post[]> {
   const all = await getCollection('posts', isPublished);
   return all
     .filter((p) => parseId(p.id).locale === locale)
+    .sort((a, b) => {
+      if (a.data.draft !== b.data.draft) return a.data.draft ? -1 : 1;
+      return b.data.pubDate.getTime() - a.data.pubDate.getTime();
+    });
+}
+
+/**
+ * All drafts across every locale, for the dev-only drafts hub.
+ * Returns [] in production so the hub page is never generated.
+ */
+export async function getDrafts(): Promise<Post[]> {
+  if (!import.meta.env.DEV) return [];
+  const all = await getCollection('posts');
+  return all
+    .filter((p) => p.data.draft)
     .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 }
 

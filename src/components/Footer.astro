@@ -1,15 +1,20 @@
 ---
-import { SITE, type Locale } from '~/config';
+import { SITE, LOCALE_META, type Locale } from '~/config';
 import { localeUrl, withBase } from '~/i18n/utils';
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const year = 2026;
+// Dev-only shortcut to the drafts hub; absent from production builds.
+const showDrafts = import.meta.env.DEV;
 ---
 <footer class="site-footer">
   <div class="container wide row">
     <span>© {year} {SITE.author}</span>
-    <a href={withBase(`/rss/${locale}.xml`)}>RSS</a>
+    <span class="links">
+      {showDrafts && <a href={withBase('/drafts')}>{LOCALE_META[locale].ui.drafts}</a>}
+      <a href={withBase(`/rss/${locale}.xml`)}>RSS</a>
+    </span>
   </div>
 </footer>
 
@@ -22,5 +27,6 @@ const year = 2026;
     padding: 1.5rem 0;
   }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .links { display: flex; gap: 1rem; }
   .site-footer a { color: var(--fg-muted); }
 </style>

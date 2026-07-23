@@ -1,0 +1,58 @@
+---
+// Dev-only drafts hub. A rest param lets getStaticPaths decide whether the
+// page exists at all: in production it returns [] so /drafts is never built
+// (and therefore never lands in the sitemap or on the live site).
+import { DEFAULT_LOCALE, LOCALE_META } from '~/config';
+import { getDrafts, parseId } from '~/lib/posts';
+import { localeUrl } from '~/i18n/utils';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { rest: undefined } }] : [];
+}
+
+const locale = DEFAULT_LOCALE;
+const t = LOCALE_META[locale].ui;
+const drafts = await getDrafts();
+---
+<BaseLayout locale={locale} title={t.drafts}>
+  <section class="container">
+    <h1 class="page-title">{t.drafts}</h1>
+    {drafts.length === 0 && <p class="empty">—</p>}
+    <ul class="draft-list">
+      {drafts.map((post) => {
+        const { locale: loc, slug } = parseId(post.id);
+        return (
+          <li>
+            <span class="lang">{loc}</span>
+            <a href={localeUrl(loc, `posts/${slug}`)}>{post.data.title}</a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title { font-size: 1.6rem; margin: 2.5rem 0 1rem; }
+  .empty { color: var(--fg-muted); }
+  .draft-list { list-style: none; padding: 0; margin: 0; }
+  .draft-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lang {
+    flex: none;
+    font-size: 0.72rem;
+    font-family: ui-monospace, monospace;
+    color: var(--fg-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.05em 0.4em;
+  }
+  .draft-list a { text-decoration: none; color: inherit; }
+  .draft-list a:hover { color: var(--accent); }
+</style>

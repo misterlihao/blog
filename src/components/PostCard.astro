@@ -2,17 +2,19 @@
 import type { Post } from '~/lib/posts';
 import { parseId } from '~/lib/posts';
 import { localeUrl } from '~/i18n/utils';
-import { type Locale } from '~/config';
+import { LOCALE_META, type Locale } from '~/config';
 import FormattedDate from './FormattedDate.astro';
 
 interface Props { post: Post; locale: Locale; }
 const { post, locale } = Astro.props;
 const { slug } = parseId(post.id);
 const href = localeUrl(locale, `posts/${slug}`);
+// Drafts never reach production (filtered upstream), so this only ever shows in dev.
+const isDraft = post.data.draft;
 ---
 <article class="card">
   <a class="card-link" href={href}>
-    <h3>{post.data.title}</h3>
+    <h3>{isDraft && <span class="draft-badge">{LOCALE_META[locale].ui.draft}</span>}{post.data.title}</h3>
     {post.data.description && <p class="desc">{post.data.description}</p>}
   </a>
   <div class="meta">
@@ -31,6 +33,19 @@ const href = localeUrl(locale, `posts/${slug}`);
   .card { padding: 1.2rem 0; border-bottom: 1px solid var(--border); }
   .card-link { text-decoration: none; color: inherit; display: block; }
   .card h3 { margin: 0 0 0.3rem; font-size: 1.2rem; }
+  .draft-badge {
+    display: inline-block;
+    vertical-align: 0.12em;
+    margin-right: 0.5rem;
+    padding: 0.05em 0.5em;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
   .card-link:hover h3 { color: var(--accent); }
   .desc { margin: 0.2rem 0 0; color: var(--fg-muted); }
   .meta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; font-size: 0.82rem; color: var(--fg-muted); }

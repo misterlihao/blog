@@ -44,6 +44,10 @@ export const LOCALE_META: Record<
       notFound: string;
       notFoundBody: string;
       goHome: string;
+      /** badge shown on draft posts (dev only) */
+      draft: string;
+      /** title of the dev-only drafts hub page */
+      drafts: string;
     };
   }
 > = {
@@ -69,6 +73,8 @@ export const LOCALE_META: Record<
       notFound: '找不到頁面',
       notFoundBody: '這個網址不存在,或內容已移動。',
       goHome: '回到首頁',
+      draft: '草稿',
+      drafts: '草稿區',
     },
   },
   ja: {
@@ -93,6 +99,8 @@ export const LOCALE_META: Record<
       notFound: 'ページが見つかりません',
       notFoundBody: 'このURLは存在しないか、内容が移動しました。',
       goHome: 'ホームへ戻る',
+      draft: '下書き',
+      drafts: '下書き一覧',
     },
   },
 };
